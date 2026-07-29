@@ -5,6 +5,7 @@ import "./globals.css";
 
 import { PharmacyProvider } from "@/lib/context/PharmacyContext";
 import { cn } from "@/lib/utils";
+import { Toaster } from "sonner";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -28,7 +29,10 @@ export default function RootLayout({
       className={cn("font-sans", inter.variable)}
     >
       <body className="antialiased selection:bg-emerald-500 selection:text-white">
-        <PharmacyProvider>{children}</PharmacyProvider>
+        <PharmacyProvider>
+          {children}
+          <Toaster richColors position="top-right" />
+        </PharmacyProvider>
       </body>
     </html>
   );

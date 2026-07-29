@@ -71,10 +71,6 @@ export const checkDrugInteraction = async (
   const normA = drugA.toLowerCase().trim();
   const normB = drugB.toLowerCase().trim();
 
-  // Key matching
-  const key1 = `${normA}-${normB}`;
-  const key2 = `${normB}-${normA}`;
-
   // Check clinical database first for instant response
   for (const [k, interaction] of Object.entries(KNOWN_INTERACTIONS)) {
     const [d1, d2] = k.split('-');

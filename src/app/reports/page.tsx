@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { AppShell } from '@/components/layout/AppShell';
 import { usePharmacy } from '@/lib/context/PharmacyContext';
 import { exportMedicinesToPDF, exportStockLedgerToPDF, exportToExcel, exportToCSV } from '@/lib/utils/export-utils';
-import { getDaysUntilExpiry, formatCurrency } from '@/lib/utils/formatters';
+import { getDaysUntilExpiry } from '@/lib/utils/formatters';
 import { BarChart3, FileText, FileSpreadsheet, Download, CalendarDays, AlertTriangle, PackageCheck } from 'lucide-react';
 
 export default function ReportsPage() {

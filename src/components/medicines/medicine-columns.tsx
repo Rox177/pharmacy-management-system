@@ -1,15 +1,19 @@
 "use client";
 
-import { ColumnDef } from "@tanstack/react-table";
+import { ColumnDef, Column } from "@tanstack/react-table";
 import { ArrowUpDown } from "lucide-react";
 
 import { Medicine } from "@/types/medicine";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-function sortableHeader(title: string) {
-  return ({ column }: any) => (
+interface SortableHeaderProps {
+  column: Column<Medicine, unknown>;
+  title: string;
+}
+
+function SortableHeader({ column, title }: SortableHeaderProps) {
+  return (
     <Button
       variant="ghost"
       className="px-0 hover:bg-transparent"
@@ -21,47 +25,49 @@ function sortableHeader(title: string) {
   );
 }
 
+function makeSortableHeader(title: string): ColumnDef<Medicine>["header"] {
+  const Header = ({ column }: { column: Column<Medicine, unknown> }) => (
+    <SortableHeader column={column} title={title} />
+  );
+  Header.displayName = `SortableHeader_${title}`;
+  return Header;
+}
+
 export const medicineColumns: ColumnDef<Medicine>[] = [
   {
-    accessorKey: "name",
-    header: sortableHeader("Medicine"),
+    accessorKey: "brand_name",
+    header: makeSortableHeader("Brand Name"),
     cell: ({ row }) => (
-      <span className="font-medium">{row.original.name}</span>
+      <span className="font-medium">{row.original.brand_name}</span>
     ),
   },
   {
     accessorKey: "generic_name",
-    header: sortableHeader("Generic Name"),
+    header: makeSortableHeader("Generic Name"),
     cell: ({ row }) => row.original.generic_name || "-",
   },
   {
-    accessorKey: "strength",
-    header: sortableHeader("Strength"),
-    cell: ({ row }) => row.original.strength || "-",
+    accessorKey: "manufacturer",
+    header: makeSortableHeader("Manufacturer"),
+    cell: ({ row }) => row.original.manufacturer || "-",
   },
   {
-    accessorKey: "dosage_form",
-    header: sortableHeader("Dosage Form"),
-    cell: ({ row }) => row.original.dosage_form || "-",
-  },
-  {
-    accessorKey: "minimum_stock",
-    header: sortableHeader("Minimum Stock"),
+    accessorKey: "barcode",
+    header: makeSortableHeader("Barcode"),
     cell: ({ row }) => (
-      <div className="text-center">
-        {row.original.minimum_stock}
-      </div>
+      <span className="font-mono text-sm">{row.original.barcode || "-"}</span>
     ),
   },
   {
-    accessorKey: "is_active",
-    header: sortableHeader("Status"),
+    accessorKey: "storage_location",
+    header: makeSortableHeader("Location"),
+    cell: ({ row }) => row.original.storage_location || "-",
+  },
+  {
+    accessorKey: "min_stock_level",
+    header: makeSortableHeader("Min Stock"),
     cell: ({ row }) => (
-      <Badge
-        variant={row.original.is_active ? "default" : "secondary"}
-      >
-        {row.original.is_active ? "Active" : "Inactive"}
-      </Badge>
+      <div className="text-center">{row.original.min_stock_level}</div>
     ),
   },
 ];

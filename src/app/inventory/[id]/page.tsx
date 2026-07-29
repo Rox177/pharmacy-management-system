@@ -4,10 +4,11 @@ import React, { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { AppShell } from '@/components/layout/AppShell';
 import { usePharmacy } from '@/lib/context/PharmacyContext';
-import { formatCurrency, getDaysUntilExpiry, getExpiryBadgeInfo } from '@/lib/utils/formatters';
+import { formatCurrency, getExpiryBadgeInfo } from '@/lib/utils/formatters';
 import { StockAdjustmentModal } from '@/components/inventory/StockAdjustmentModal';
 import { MedicineFormModal } from '@/components/inventory/MedicineFormModal';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   Pill,
   ArrowLeft,
@@ -28,7 +29,6 @@ export default function MedicineDetailsPage() {
     getMedicineById,
     stockMovements,
     settings,
-    currentUser,
     canManageMedicines,
     canManageStock,
     t,
@@ -112,8 +112,13 @@ export default function MedicineDetailsPage() {
           {/* Photo */}
           <div className="md:col-span-1 aspect-square rounded-2xl bg-gray-100 dark:bg-gray-800 overflow-hidden border border-gray-200 dark:border-gray-700 relative flex items-center justify-center">
             {medicine.imageUrl ? (
-              // eslint-disable-next-next-line @next/next/no-img-element
-              <img src={medicine.imageUrl} alt={medicine.brandName} className="w-full h-full object-cover" />
+              <Image
+                src={medicine.imageUrl}
+                alt={medicine.brandName}
+                fill
+                className="object-cover"
+                sizes="(max-width: 768px) 100vw, 25vw"
+              />
             ) : (
               <Pill className="w-16 h-16 text-emerald-500/40" />
             )}

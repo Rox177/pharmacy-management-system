@@ -1,34 +1,32 @@
+import AddMedicineDialog from "@/components/medicines/AddMedicineDialog";
 import { getMedicines } from "@/lib/medicines";
 import MedicineTable from "@/components/medicines/MedicineTable";
 
-import { Button } from "@/components/ui/button";
+import { getCategories } from "@/lib/categories";
+import { getManufacturers } from "@/lib/manufacturers";
 import { Card, CardContent } from "@/components/ui/card";
-
-import { Plus } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 export default async function MedicinesPage() {
-  const medicines = await getMedicines();
+  const [medicines, categories, manufacturers] = await Promise.all([
+    getMedicines(),
+    getCategories(),
+    getManufacturers(),
+  ]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">
-            Medicines
-          </h1>
-
+          <h1 className="text-3xl font-bold tracking-tight">Medicines</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Manage your pharmacy medicines.
+            Manage your pharmacy medicine catalog.
           </p>
         </div>
 
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Add Medicine
-        </Button>
+        <AddMedicineDialog categories={categories} manufacturers={manufacturers} />
       </div>
 
       {/* Medicines Table */}

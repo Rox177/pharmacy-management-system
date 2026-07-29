@@ -11,7 +11,7 @@ export default function SettingsPage() {
 
   const [name, setName] = useState(settings.name);
   const [licenseNumber, setLicenseNumber] = useState(settings.licenseNumber);
-  const [taxNumber, setTaxNumber] = useState(settings.taxNumber);
+
   const [phone, setPhone] = useState(settings.phone);
   const [email, setEmail] = useState(settings.email);
   const [address, setAddress] = useState(settings.address);
@@ -43,7 +43,7 @@ export default function SettingsPage() {
     updateSettings({
       name,
       licenseNumber,
-      taxNumber,
+      taxNumber: settings.taxNumber,
       phone,
       email,
       address,

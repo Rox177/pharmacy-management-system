@@ -1,5 +1,5 @@
-import { Medicine, StockMovement, AuditLogEntry } from '@/types/pharmacy';
-import { formatCurrency, formatDate } from './formatters';
+import { Medicine, StockMovement } from '@/types/pharmacy';
+import { formatCurrency } from './formatters';
 
 // CSV Export
 export const exportToCSV = (filename: string, headers: string[], rows: (string | number)[][]) => {

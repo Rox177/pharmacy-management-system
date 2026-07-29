@@ -165,7 +165,7 @@ export default function InventoryPage() {
             <div>
               <select
                 value={stockFilter}
-                onChange={(e) => setStockFilter(e.target.value as any)}
+                onChange={(e) => setStockFilter(e.target.value as 'all' | 'low' | 'out')}
                 className="w-full px-3 py-2.5 rounded-xl bg-gray-100 dark:bg-gray-800/80 border border-transparent text-gray-900 dark:text-white outline-none font-medium"
               >
                 <option value="all">{t('allStockStatuses')}</option>

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { AlertTriangle, X, Trash2 } from 'lucide-react';
+import { X, Trash2 } from 'lucide-react';
 import { usePharmacy } from '@/lib/context/PharmacyContext';
 import { Medicine } from '@/types/pharmacy';
 

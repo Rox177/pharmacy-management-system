@@ -13,7 +13,6 @@ import {
   History,
   Keyboard,
   Globe,
-  AlertCircle,
   ShieldAlert,
 } from 'lucide-react';
 import { usePharmacy } from '@/lib/context/PharmacyContext';
@@ -127,6 +126,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
     return () => {
       cleanupScanner();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   // iPhone Safari Optimized Camera Scanner Launcher
@@ -223,9 +223,9 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
       }, 100);
 
       setIsScannerActive(true);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setCameraPermissionGranted(false);
-      const errName = err?.name || '';
+      const errName = err instanceof Error ? err.name : '';
       let msg = language === 'ar' ? 'فشل في تشغيل الكاميرا' : 'Failed to start camera';
 
       if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {

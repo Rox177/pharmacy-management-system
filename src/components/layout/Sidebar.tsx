@@ -104,7 +104,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onOpenBarcodeModal, onOpenAddM
               }`}
             >
               <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-gray-500 dark:text-gray-400'}`} />
-              <span className="truncate">{t(item.labelKey as any)}</span>
+              <span className="truncate">{t(item.labelKey as import('@/lib/translations').TranslationKey)}</span>
             </Link>
           );
         })}

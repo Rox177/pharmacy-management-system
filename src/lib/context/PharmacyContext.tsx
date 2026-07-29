@@ -26,6 +26,7 @@ import {
 } from '@/lib/store';
 import { translations, TranslationKey } from '@/lib/translations';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { getInventoryMedicines } from '@/lib/inventory';
 
 interface PharmacyContextType {
   // Staff Management (Local & Supabase)
@@ -105,56 +106,42 @@ export const PharmacyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [notifications, setNotifications] = useState<SystemNotification[]>(INITIAL_NOTIFICATIONS);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  // Fetch initial data from Supabase if configured
+  // Typed interfaces for raw Supabase rows
+
+  interface RawSupplierRow {
+    id: string;
+    name: string;
+    phone: string;
+    email: string;
+    address: string;
+    notes?: string;
+    created_at: string;
+  }
+
+  interface RawCategoryRow {
+    id: string;
+    pharmacy_id: string;
+    name: string;
+    description: string;
+    color_code: string;
+  }
+
+  // Fetch initial data from Supabase if configured using service layer
   useEffect(() => {
     if (!isSupabaseConfigured()) return;
 
     const fetchAllData = async () => {
       try {
-        // Fetch Medicines
-        const { data: medData } = await supabase.from('medicines').select('*');
-        if (medData && medData.length > 0) {
-          const mapped: Medicine[] = medData.map((m: any) => ({
-            id: m.id,
-            pharmacyId: m.pharmacy_id,
-            brandName: m.brand_name,
-            genericName: m.generic_name,
-            scientificName: m.scientific_name,
-            manufacturer: m.manufacturer,
-            categoryId: m.category_id || 'cat-1',
-            categoryName: m.category_name || 'General',
-            supplierId: m.supplier_id || 'sup-1',
-            supplierName: m.supplier_name || 'Supplier',
-            barcode: m.barcode,
-            storageLocation: m.storage_location,
-            notes: m.notes,
-            minStockLevel: m.min_stock_level || 100,
-            maxStockLevel: m.max_stock_level || 2000,
-            isArchived: m.is_archived || false,
-            totalStockTablets: m.total_stock_tablets || 100,
-            packaging: m.packaging || { boxesPerCarton: 10, stripsPerBox: 10, tabletsPerStrip: 10 },
-            prices: m.prices || {
-              priceCarton: 150000,
-              priceBox: 15000,
-              priceStrip: 1500,
-              priceTablet: 150,
-              costCarton: 100000,
-              costBox: 10000,
-              costStrip: 1000,
-              costTablet: 100,
-            },
-            batches: m.batches || [],
-            createdAt: m.created_at,
-            updatedAt: m.updated_at,
-          }));
-          setMedicines(mapped);
+        const meds = await getInventoryMedicines();
+        if (meds && meds.length > 0) {
+          setMedicines(meds);
         }
 
         // Fetch Suppliers
         const { data: supData } = await supabase.from('suppliers').select('*');
         if (supData && supData.length > 0) {
           setSuppliers(
-            supData.map((s: any) => ({
+            (supData as RawSupplierRow[]).map((s) => ({
               id: s.id,
               name: s.name,
               phone: s.phone,
@@ -170,11 +157,11 @@ export const PharmacyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         const { data: catData } = await supabase.from('categories').select('*');
         if (catData && catData.length > 0) {
           setCategories(
-            catData.map((c: any) => ({
+            (catData as RawCategoryRow[]).map((c) => ({
               id: c.id,
               pharmacyId: c.pharmacy_id,
               name: c.name,
-              description: c.description,
+              description: c.description || '',
               colorCode: c.color_code,
             }))
           );
@@ -427,29 +414,37 @@ export const PharmacyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setMedicines((prev) => [newMedicine, ...prev]);
 
     if (isSupabaseConfigured()) {
-      await supabase.from('medicines').insert([
-        {
-          id: newMedicine.id,
-          pharmacy_id: newMedicine.pharmacyId,
-          brand_name: newMedicine.brandName,
-          generic_name: newMedicine.genericName,
-          scientific_name: newMedicine.scientificName,
-          manufacturer: newMedicine.manufacturer,
-          category_id: newMedicine.categoryId,
-          category_name: newMedicine.categoryName,
-          supplier_id: newMedicine.supplierId,
-          supplier_name: newMedicine.supplierName,
-          barcode: newMedicine.barcode,
-          storage_location: newMedicine.storageLocation,
-          notes: newMedicine.notes,
-          total_stock_tablets: newMedicine.totalStockTablets,
-          packaging: newMedicine.packaging,
-          prices: newMedicine.prices,
-          batches: newMedicine.batches,
-        },
-      ]);
-    }
+      const { error: insertError } = await supabase
+        .from('medicines')
+        .insert([
+          {
+            id: newMedicine.id,
+            pharmacy_id: newMedicine.pharmacyId,
+            brand_name: newMedicine.brandName,
+            generic_name: newMedicine.genericName,
+            scientific_name: newMedicine.scientificName,
+            manufacturer: newMedicine.manufacturer,
+            category_id: newMedicine.categoryId,
+            supplier_id: newMedicine.supplierId,
+            barcode: newMedicine.barcode,
+            storage_location: newMedicine.storageLocation,
+            notes: newMedicine.notes,
+          },
+        ])
+        .select();
 
+      if (insertError) {
+        showToast(
+          language === 'ar'
+            ? `فشل حفظ الدواء: ${insertError.message}`
+            : `Failed to save medicine: ${insertError.message}`,
+          'error'
+        );
+        // Rollback local state on DB failure
+        setMedicines((prev) => prev.filter((m) => m.id !== newMedicine.id));
+        return;
+      }
+    }
     // Stock Ledger Entry
     const initialMovement: StockMovement = {
       id: `mov-${Date.now()}`,

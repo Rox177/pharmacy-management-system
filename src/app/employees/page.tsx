@@ -14,9 +14,9 @@ import {
   X,
   UserCheck,
   Phone,
-  FileText,
   Lock,
 } from 'lucide-react';
+
 
 export default function StaffManagementPage() {
   const {
@@ -188,7 +188,7 @@ export default function StaffManagementPage() {
                           }`}
                         >
                           <UserCheck className="w-3.5 h-3.5" />
-                          <span>{t(staff.role.toLowerCase() as any)}</span>
+                          <span>{t(staff.role.toLowerCase() as import('@/lib/translations').TranslationKey)}</span>
                         </span>
                       </td>
 
